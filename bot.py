@@ -10,18 +10,9 @@ TOKEN = os.environ.get("DISCORD_TOKEN")
 if not TOKEN:
     sys.exit("DISCORD_TOKEN not set")
 
-# Stripped from every host.
 TRACKING_PARAMS = {
     "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
-    "gclid", "fbclid", "mc_cid", "mc_eid", "igshid",
-}
-
-# Stripped only on the hosts that use them for tracking, matched by domain
-# suffix; elsewhere the same name can be a real parameter.
-HOST_PARAMS = {
-    "youtube.com": {"si"},
-    "youtu.be": {"si"},
-    "spotify.com": {"si"},
+    "gclid", "fbclid", "mc_cid", "mc_eid", "igshid", "si",
 }
 
 # Stops at whitespace and the brackets Discord and markdown wrap links in.
@@ -43,23 +34,13 @@ cooldown = commands.CooldownMapping.from_cooldown(
 )
 
 
-def tracking_params_for(host: str) -> set[str]:
-    host = host.lower()
-    params = set(TRACKING_PARAMS)
-    for domain, extra in HOST_PARAMS.items():
-        if host == domain or host.endswith("." + domain):
-            params |= extra
-    return params
-
-
 def clean_url(url: str) -> str:
     parsed = urlparse(url)
     if not parsed.query:
         return url
 
-    params = tracking_params_for(parsed.hostname or "")
     query = parse_qsl(parsed.query, keep_blank_values=True)
-    cleaned_query = [(k, v) for k, v in query if k.lower() not in params]
+    cleaned_query = [(k, v) for k, v in query if k.lower() not in TRACKING_PARAMS]
 
     if len(cleaned_query) == len(query):
         return url

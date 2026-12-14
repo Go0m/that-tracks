@@ -6,10 +6,9 @@ A Discord bot that spots tracking parameters in the links people post and replie
 
 ## What it strips
 
-- On every link: `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `gclid`, `fbclid`, `mc_cid`, `mc_eid`, `igshid`.
-- `si` on `youtube.com`, `youtu.be` and `spotify.com` and their subdomains only, since elsewhere it can be a real parameter.
+`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `gclid`, `fbclid`, `mc_cid`, `mc_eid`, `igshid` and `si`, on every link.
 
-It ignores other bots and replies at most once per channel every 10 seconds.
+It replies under the original message, so the original link stays available. It ignores other bots and replies at most once per channel every 10 seconds.
 
 ## Run it
 
