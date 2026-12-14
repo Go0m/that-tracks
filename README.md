@@ -8,7 +8,7 @@ A Discord bot that spots tracking parameters in the links people post and replie
 
 `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `gclid`, `fbclid`, `mc_cid`, `mc_eid`, `igshid` and `si`, on every link.
 
-It replies under the original message, so the original link stays available. It ignores other bots and replies at most once per channel every 10 seconds.
+It replies under the original message, so the original link stays available. The reply has no link previews and pings nobody. It ignores other bots and direct messages, and replies at most once per channel every 10 seconds.
 
 ## Run it
 
@@ -24,16 +24,21 @@ It exits with a message if `DISCORD_TOKEN` is not set.
 
 1. Create an application at https://discord.com/developers/applications and add a bot. Under Bot, turn on Message Content Intent, and turn off Public Bot so only you can add it to servers.
 2. Copy the bot token into `DISCORD_TOKEN`.
-3. Invite it with `https://discord.com/oauth2/authorize?client_id=<client_id>&scope=bot&permissions=3072` (view channels and send messages).
+3. Invite it with `https://discord.com/oauth2/authorize?client_id=<client_id>&scope=bot&permissions=68608` (view channels, send messages, and read message history, which replying needs).
 
 ## Development
 
-- `requirements.in` lists the direct dependencies. `requirements.txt` is its hash-locked output from [uv](https://docs.astral.sh/uv/), with the command in its header; the image installs it with `--require-hashes`. `.mise.toml` pins the uv version.
+- `requirements.in` lists the direct dependencies. `requirements.txt` is its hash-locked output from [uv](https://docs.astral.sh/uv/), with the command in its header; the image installs it with `--require-hashes`. `.mise.toml` pins uv and the Python the tests run on.
+- `links.py` finds and cleans the links and builds the reply; `bot.py` connects it to Discord. `mise run test` runs `test_links.py`.
 - The base image is pinned by digest. Renovate keeps the base image, the lock and the workflow's actions current.
 
 ## Releases
 
-Pull requests build the image without pushing it. Pushing a tag `vX.Y.Z` builds it and pushes `ghcr.io/go0m/that-tracks:vX.Y.Z` and `:sha-<short sha>`.
+Pull requests run the tests and build the image without pushing it. Pushing a tag `vX.Y.Z` does the same, then pushes `ghcr.io/go0m/that-tracks:vX.Y.Z` and `:sha-<short sha>` with a signed provenance attestation. To check an image came from this repo's workflow:
+
+```
+gh attestation verify oci://ghcr.io/go0m/that-tracks:vX.Y.Z -R Go0m/that-tracks
+```
 
 ## License
 
