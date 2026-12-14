@@ -1,5 +1,7 @@
 # that-tracks
 
+This project is 100% vibe coded. It's been working for me for about a year now, but I wanted to be able to pull the image without building it or needing creds, so OS it is. gl. gg.
+
 A Discord bot that spots tracking parameters in the links people post and replies with the clean URL.
 
 ## What it strips
