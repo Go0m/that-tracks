@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "schedule:weekends"
+  ],
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "pip-compile": {
+    "managerFilePatterns": [
+      "/^requirements\\.txt$/"
+    ]
+  },
+  "pip_requirements": {
+    "enabled": false
+  }
+}

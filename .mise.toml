@@ -1,0 +1,3 @@
+[tools]
+# Regenerates requirements.txt; the command is in its header.
+uv = "0.13.13"
