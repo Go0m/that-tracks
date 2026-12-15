@@ -5,12 +5,16 @@ import discord
 from discord.ext import commands
 
 from links import build_reply, clean_urls
+from watchdog import Watchdog
 
 TOKEN = os.environ.get("DISCORD_TOKEN")
 if not TOKEN:
     sys.exit("DISCORD_TOKEN not set")
 
 COOLDOWN_SECONDS = 10
+# discord.py retries a failed resume without end. Exiting instead lets the
+# supervisor restart the bot, which identifies fresh.
+RECONNECT_TIMEOUT_SECONDS = 300
 
 intents = discord.Intents.none()
 intents.guilds = True
@@ -26,9 +30,28 @@ cooldown = commands.CooldownMapping.from_cooldown(
 )
 
 
+async def give_up():
+    print(f"Disconnected for {RECONNECT_TIMEOUT_SECONDS} s, exiting")
+    await bot.close()
+
+
+watchdog = Watchdog(RECONNECT_TIMEOUT_SECONDS, give_up)
+
+
 @bot.event
 async def on_ready():
+    watchdog.up()
     print(f"Logged in as {bot.user}")
+
+
+@bot.event
+async def on_resumed():
+    watchdog.up()
+
+
+@bot.event
+async def on_disconnect():
+    watchdog.down()
 
 
 @bot.event
@@ -48,3 +71,5 @@ async def on_message(message: discord.Message):
 
 
 bot.run(TOKEN)
+if watchdog.expired:
+    sys.exit(1)

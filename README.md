@@ -18,7 +18,7 @@ The image is `ghcr.io/go0m/that-tracks`. It runs as uid 10001 and needs no ports
 docker run -d --restart unless-stopped --env-file that-tracks.env ghcr.io/go0m/that-tracks:v0.2.0
 ```
 
-It exits with a message if `DISCORD_TOKEN` is not set.
+It exits with a message if `DISCORD_TOKEN` is not set, and exits with status 1 after 5 minutes without a connection to Discord, so run it under something that restarts it.
 
 ## Discord setup
 
@@ -29,7 +29,7 @@ It exits with a message if `DISCORD_TOKEN` is not set.
 ## Development
 
 - `requirements.in` lists the direct dependencies. `requirements.txt` is its hash-locked output from [uv](https://docs.astral.sh/uv/), with the command in its header; the image installs it with `--require-hashes`. `.mise.toml` pins uv and the Python the tests run on.
-- `links.py` finds and cleans the links and builds the reply; `bot.py` connects it to Discord. `mise run test` runs `test_links.py`.
+- `links.py` finds and cleans the links and builds the reply; `watchdog.py` gives up on a connection that stays down; `bot.py` connects them to Discord. `mise run test` runs the `test_*.py` files.
 - The base image is pinned by digest. Renovate keeps the base image, the lock and the workflow's actions current.
 
 ## Releases

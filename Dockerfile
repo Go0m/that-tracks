@@ -7,7 +7,7 @@ COPY requirements.txt .
 # Wheels only, so no package's build script runs.
 RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.txt
 
-COPY bot.py links.py ./
+COPY bot.py links.py watchdog.py ./
 
 RUN useradd --system --uid 10001 --no-create-home bot
 # Numeric, so Kubernetes' runAsNonRoot can check it.
