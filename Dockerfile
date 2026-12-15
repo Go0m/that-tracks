@@ -4,8 +4,10 @@ FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9
 WORKDIR /app
 
 COPY requirements.txt .
-# Wheels only, so no package's build script runs.
-RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.txt
+# Wheels only, so no package's build script runs. Nothing installs at runtime,
+# so pip goes once the requirements are in.
+RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.txt \
+    && pip uninstall --yes pip
 
 COPY bot.py links.py watchdog.py ./
 
