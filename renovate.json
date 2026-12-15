@@ -15,5 +15,19 @@
   },
   "pip_requirements": {
     "enabled": false
-  }
+  },
+  "packageRules": [
+    {
+      "description": "A new PyPI release waits 3 days, so a compromised upload is likely pulled first. Security fixes skip the wait. Not lock maintenance, which has no release date and would wait forever.",
+      "matchDatasources": [
+        "pypi"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch"
+      ],
+      "minimumReleaseAge": "3 days"
+    }
+  ]
 }
