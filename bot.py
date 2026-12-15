@@ -31,8 +31,9 @@ cooldown = commands.CooldownMapping.from_cooldown(
 
 
 async def give_up():
-    print(f"Disconnected for {RECONNECT_TIMEOUT_SECONDS} s, exiting")
-    await bot.close()
+    print(f"Disconnected for {RECONNECT_TIMEOUT_SECONDS} s, exiting", flush=True)
+    # bot.close() would wait out discord.py's reconnect backoff, which grows to minutes.
+    os._exit(1)
 
 
 watchdog = Watchdog(RECONNECT_TIMEOUT_SECONDS, give_up)
@@ -71,5 +72,3 @@ async def on_message(message: discord.Message):
 
 
 bot.run(TOKEN)
-if watchdog.expired:
-    sys.exit(1)

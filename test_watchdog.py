@@ -19,7 +19,6 @@ class WatchdogTest(unittest.IsolatedAsyncioTestCase):
         self.watchdog.down()
         await asyncio.sleep(TIMEOUT * 3)
         self.assertEqual(self.calls, 1)
-        self.assertTrue(self.watchdog.expired)
 
     async def test_up_before_the_timeout_cancels(self):
         self.watchdog.down()
@@ -27,7 +26,6 @@ class WatchdogTest(unittest.IsolatedAsyncioTestCase):
         self.watchdog.up()
         await asyncio.sleep(TIMEOUT * 2)
         self.assertEqual(self.calls, 0)
-        self.assertFalse(self.watchdog.expired)
 
     async def test_repeated_down_keeps_the_first_deadline(self):
         self.watchdog.down()

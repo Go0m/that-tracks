@@ -11,7 +11,6 @@ class Watchdog:
     def __init__(self, timeout: float, expire: Callable[[], Awaitable[None]]):
         self.timeout = timeout
         self.expire = expire
-        self.expired = False
         self._task: asyncio.Task | None = None
 
     def down(self) -> None:
@@ -26,5 +25,4 @@ class Watchdog:
 
     async def _wait(self) -> None:
         await asyncio.sleep(self.timeout)
-        self.expired = True
         await self.expire()
