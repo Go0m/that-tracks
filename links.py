@@ -2,7 +2,7 @@
 so the tests need only the standard library."""
 
 import re
-from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
+from urllib.parse import unquote_plus, urlparse, urlunparse
 
 TRACKING_PARAMS = {
     "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
@@ -21,18 +21,24 @@ TOO_LONG = " (link too long to repost)"
 OVERFLOW = " (and more)"
 
 
+def is_tracking(param: str) -> bool:
+    return unquote_plus(param.split("=", 1)[0]).lower() in TRACKING_PARAMS
+
+
 def clean_url(url: str) -> str:
+    """The URL without tracking parameters. The parameters it keeps stay as
+    posted, since re-encoding them can change what the link points at."""
     parsed = urlparse(url)
     if not parsed.query:
         return url
 
-    query = parse_qsl(parsed.query, keep_blank_values=True)
-    cleaned_query = [(k, v) for k, v in query if k.lower() not in TRACKING_PARAMS]
+    params = parsed.query.split("&")
+    kept = [p for p in params if not is_tracking(p)]
 
-    if len(cleaned_query) == len(query):
+    if len(kept) == len(params):
         return url
 
-    return urlunparse(parsed._replace(query=urlencode(cleaned_query)))
+    return urlunparse(parsed._replace(query="&".join(p for p in kept if p)))
 
 
 def find_urls(text: str) -> list[str]:

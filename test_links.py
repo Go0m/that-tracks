@@ -14,6 +14,25 @@ class CleanUrl(unittest.TestCase):
         url = "https://example.com/a?flag&b=%20"
         self.assertEqual(clean_url(url), url)
 
+    def test_keeps_the_other_parameters_as_posted(self):
+        self.assertEqual(
+            clean_url("https://example.com/a?flag&utm_source=x&b=%20&c=a+b&d=%ff#top"),
+            "https://example.com/a?flag&b=%20&c=a+b&d=%ff#top",
+        )
+
+    def test_matches_an_encoded_or_capitalised_name(self):
+        self.assertEqual(
+            clean_url("https://example.com/?utm%5Fsource=x&UTM_Medium=y&id=1"),
+            "https://example.com/?id=1",
+        )
+
+    def test_drops_empty_parameters_left_behind(self):
+        self.assertEqual(
+            clean_url("https://example.com/?id=1&&utm_source=x&"),
+            "https://example.com/?id=1",
+        )
+        self.assertEqual(clean_url("https://example.com/?&utm_source=x"), "https://example.com/")
+
 
 class FindUrls(unittest.TestCase):
     def test_stops_at_angle_brackets_and_trailing_punctuation(self):
