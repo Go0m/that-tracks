@@ -2,7 +2,7 @@
 # Regenerates requirements.txt; the command is in its header.
 uv = "0.13.13"
 # Runs the tests; the image's Python minor.
-python = "3.13.18"
+python = "3.15.3"
 
 [tasks.test]
 description = "Run the tests"
