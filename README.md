@@ -8,7 +8,7 @@ A Discord bot that spots tracking parameters in the links people post and replie
 
 `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `gclid`, `fbclid`, `mc_cid`, `mc_eid`, `igshid` and `si`, on every link.
 
-It replies under the original message, so the original link stays available. The reply has no link previews and pings nobody. It ignores other bots and direct messages, and replies at most once per channel every 10 seconds.
+It replies under the original message, so the original link stays available. The reply is one short line, picked at random from `OPENERS` in `links.py`, and the clean links. It has no link previews and pings nobody. It ignores other bots and direct messages, and replies at most once per channel every 10 seconds.
 
 ## Run it
 

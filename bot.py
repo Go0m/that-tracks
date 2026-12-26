@@ -1,10 +1,11 @@
 import os
+import random
 import sys
 
 import discord
 from discord.ext import commands
 
-from links import build_reply, clean_urls
+from links import OPENERS, build_reply, clean_urls
 from watchdog import Watchdog
 
 TOKEN = os.environ.get("DISCORD_TOKEN")
@@ -67,8 +68,9 @@ async def on_message(message: discord.Message):
     if cooldown.get_bucket(message).update_rate_limit():
         return
 
+    reply = build_reply(cleaned, random.choice(OPENERS))
     # No previews: the original already has them, and its spoilers do not carry over.
-    await message.reply(build_reply(cleaned), mention_author=False, suppress_embeds=True)
+    await message.reply(reply, mention_author=False, suppress_embeds=True)
 
 
 bot.run(TOKEN)

@@ -15,8 +15,21 @@ URL_REGEX = re.compile(r"https?://(?:[^\s<>()\[\]]|\([^\s()]*\))+")
 TRAILING_PUNCTUATION = ".,!?;:'\""
 
 DISCORD_MESSAGE_LIMIT = 2000
-HEADER = "Link dirtier than that d. Here's the clean version:"
-FOOTER = "\nThink before you link, people!"
+# Each reply starts with one of these.
+OPENERS = (
+    "Link dirtier than that d:",
+    "Think before you link:",
+    "Wash your links:",
+    "Your link had fleas:",
+    "This one showered:",
+    "Same link, fewer narcs:",
+    "Minus the spyware:",
+    "The algorithm didn't need to know:",
+    "Link hygiene, people:",
+    "Deloused:",
+    "Wiped front to back:",
+    "You dropped this, I cleaned it:",
+)
 TOO_LONG = " (link too long to repost)"
 OVERFLOW = " (and more)"
 
@@ -59,15 +72,14 @@ def clean_urls(text: str) -> list[str]:
     return cleaned
 
 
-def build_reply(cleaned: list[str]) -> str:
-    lines = [HEADER]
+def build_reply(cleaned: list[str], opener: str) -> str:
+    lines = [opener]
     for i, url in enumerate(cleaned):
         line = f" {url}"
         # Every URL but the last leaves room for OVERFLOW after it.
-        tail = [FOOTER] if i == len(cleaned) - 1 else [OVERFLOW, FOOTER]
+        tail = [] if i == len(cleaned) - 1 else [OVERFLOW]
         if len("\n".join(lines + [line] + tail)) > DISCORD_MESSAGE_LIMIT:
             lines.append(TOO_LONG if len(lines) == 1 else OVERFLOW)
             break
         lines.append(line)
-    lines.append(FOOTER)
     return "\n".join(lines)
