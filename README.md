@@ -34,7 +34,7 @@ It exits with a message if `DISCORD_TOKEN` is not set, and exits with status 1 a
 
 ## Releases
 
-Pull requests run the tests and build the image without pushing it. Pushing a tag `vX.Y.Z` does the same, then pushes `ghcr.io/go0m/that-tracks:vX.Y.Z` and `:sha-<short sha>` with a signed provenance attestation. To check an image came from this repo's workflow:
+Pull requests run the tests and build the image without pushing it. Merging one that changes the image publishes it as `ghcr.io/go0m/that-tracks:vX.Y.Z` and `:sha-<short sha>`, with a signed provenance attestation. `X.Y` comes from the highest git tag and `Z` is the workflow's run number, so these versions skip numbers and have no git tag. Pushing a tag `vX.Y.0` publishes that version and moves later merges to `X.Y`. To check an image came from this repo's workflow:
 
 ```
 gh attestation verify oci://ghcr.io/go0m/that-tracks:vX.Y.Z -R Go0m/that-tracks
