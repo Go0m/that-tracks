@@ -1,6 +1,8 @@
 import unittest
 
-from links import DISCORD_MESSAGE_LIMIT, TOO_LONG, build_reply, clean_url, clean_urls, find_urls
+from links import (
+    DISCORD_MESSAGE_LIMIT, OPENERS, TOO_LONG, build_reply, clean_url, clean_urls, find_urls,
+)
 
 
 class CleanUrl(unittest.TestCase):
@@ -64,20 +66,23 @@ class CleanUrls(unittest.TestCase):
 
 
 class BuildReply(unittest.TestCase):
-    def test_lists_each_url(self):
-        reply = build_reply(["https://example.com/a", "https://example.com/b"])
-        self.assertIn(" https://example.com/a\n https://example.com/b\n", reply)
+    def test_puts_the_opener_first_then_each_url(self):
+        self.assertEqual(
+            build_reply(["https://example.com/a", "https://example.com/b"], "Hi:"),
+            "Hi:\n https://example.com/a\n https://example.com/b",
+        )
 
     def test_stays_within_the_limit_when_urls_are_left_out(self):
         base = "https://example.com/"
-        # Around the length where the first URL fits but the overflow marker does not.
-        for length in range(1880, 1940):
-            long_url = base + "a" * (length - len(base))
-            reply = build_reply([long_url, "https://example.com/b"])
-            self.assertLessEqual(len(reply), DISCORD_MESSAGE_LIMIT, length)
+        for opener in OPENERS:
+            # Around the length where the first URL fits but the overflow marker does not.
+            for length in range(1930, 2000):
+                long_url = base + "a" * (length - len(base))
+                reply = build_reply([long_url, "https://example.com/b"], opener)
+                self.assertLessEqual(len(reply), DISCORD_MESSAGE_LIMIT, (opener, length))
 
     def test_a_url_too_long_for_any_reply(self):
-        reply = build_reply(["https://example.com/" + "a" * DISCORD_MESSAGE_LIMIT])
+        reply = build_reply(["https://example.com/" + "a" * DISCORD_MESSAGE_LIMIT], OPENERS[0])
         self.assertIn(TOO_LONG, reply)
         self.assertLessEqual(len(reply), DISCORD_MESSAGE_LIMIT)
 
