@@ -1,6 +1,6 @@
 [tools]
 # Regenerates requirements.txt; the command is in its header.
-uv = "0.13.13"
+uv = "0.14.0"
 # Runs the tests; the image's Python minor.
 python = "3.13.18"
 
