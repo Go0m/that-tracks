@@ -20,6 +20,8 @@ docker run -d --restart unless-stopped --env-file that-tracks.env ghcr.io/go0m/t
 
 It exits with a message if `DISCORD_TOKEN` is not set, and exits with status 1 after 5 minutes without a connection to Discord, so run it under something that restarts it.
 
+For a health check, set `READY_FILE` to a path the bot can write, such as `/tmp/ready`: the file exists while the bot is connected to Discord.
+
 ## Discord setup
 
 1. Create an application at https://discord.com/developers/applications and add a bot. Under Bot, turn on Message Content Intent, and turn off Public Bot so only you can add it to servers.
@@ -29,7 +31,7 @@ It exits with a message if `DISCORD_TOKEN` is not set, and exits with status 1 a
 ## Development
 
 - `requirements.in` lists the direct dependencies. `requirements.txt` is its hash-locked output from [uv](https://docs.astral.sh/uv/), with the command in its header; the image installs it with `--require-hashes`. `.mise.toml` pins uv and the Python the tests run on.
-- `links.py` finds and cleans the links and builds the reply; `watchdog.py` gives up on a connection that stays down; `bot.py` connects them to Discord. `mise run test` runs the `test_*.py` files.
+- `links.py` finds and cleans the links and builds the reply; `watchdog.py` gives up on a connection that stays down and keeps `READY_FILE`; `bot.py` connects them to Discord. `mise run test` runs the `test_*.py` files.
 - The base image is pinned by digest. Renovate keeps the base image, the lock and the workflow's actions current.
 
 ## Releases

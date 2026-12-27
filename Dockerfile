@@ -17,4 +17,8 @@ USER 10001
 
 ENV PYTHONUNBUFFERED=1
 
+# Python as PID 1 ignores the default SIGTERM and would run until it is killed.
+# On SIGINT the bot closes its Discord session and exits.
+STOPSIGNAL SIGINT
+
 CMD ["python", "bot.py"]

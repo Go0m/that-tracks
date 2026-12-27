@@ -6,7 +6,7 @@ import discord
 from discord.ext import commands
 
 from links import OPENERS, build_reply, clean_urls
-from watchdog import Watchdog
+from watchdog import ReadyFile, Watchdog
 
 TOKEN = os.environ.get("DISCORD_TOKEN")
 if not TOKEN:
@@ -38,22 +38,26 @@ async def give_up():
 
 
 watchdog = Watchdog(RECONNECT_TIMEOUT_SECONDS, give_up)
+ready_file = ReadyFile(os.environ.get("READY_FILE"))
 
 
 @bot.event
 async def on_ready():
     watchdog.up()
+    ready_file.up()
     print(f"Logged in as {bot.user}")
 
 
 @bot.event
 async def on_resumed():
     watchdog.up()
+    ready_file.up()
 
 
 @bot.event
 async def on_disconnect():
     watchdog.down()
+    ready_file.down()
 
 
 @bot.event
